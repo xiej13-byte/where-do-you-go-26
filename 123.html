@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Typing Practice - Pinyin to Chinese</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2980, #26d0ce);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            margin-top: 20px;
+        }
+        
+        header {
+            background: linear-gradient(to right, #4A00E0, #8E2DE2);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .instructions {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-bottom: 2px solid #e9ecef;
+            margin-bottom: 20px;
+        }
+        
+        .instructions h2 {
+            color: #4A00E0;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .instructions-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+        }
+        
+        .instruction-item {
+            background: white;
+            padding: 12px 15px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .instruction-item i {
+            color: #4A00E0;
+            font-size: 1.2rem;
+        }
+        
+        .game-area {
+            padding: 0 25px 25px;
+        }
+        
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            display: block;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .pinyin-display {
+            background-color: #f1f3f5;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+            text-align: center;
+            color: #495057;
+            border: 2px solid #dee2e6;
+            min-height: 110px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .current-pinyin {
+            background-color: #4A00E0;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        
+        .typing-area {
+            margin-bottom: 25px;
+        }
+        
+        .input-label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #495057;
+            font-size: 1.1rem;
+        }
+        
+        #chinese-input {
+            width: 100%;
+            padding: 20px;
+            font-size: 1.8rem;
+            border: 3px solid #adb5bd;
+            border-radius: 12px;
+            outline: none;
+            transition: all 0.3s;
+        }
+        
+        #chinese-input:focus {
+            border-color: #4A00E0;
+            box-shadow: 0 0 0 3px rgba(74, 0, 224, 0.2);
+        }
+        
+        #chinese-input.correct {
+            border-color: #28a745;
+            background-color: rgba(40, 167, 69, 0.05);
+        }
+        
+        #chinese-input.incorrect {
+            border-color: #dc3545;
+            background-color: rgba(220, 53, 69, 0.05);
+        }
+        
+        .feedback {
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .feedback.correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        
+        .feedback.incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        
+        .error-details {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: rgba(0,0,0,0.05);
+            border-radius: 8px;
+        }
+        
+        .correct-answer {
+            font-weight: bold;
+            color: #155724;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+        }
+        
+        button {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        #check-btn {
+            background: linear-gradient(to right, #28a745, #20c997);
+            color: white;
+            flex: 2;
+        }
+        
+        #check-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 14px rgba(40, 167, 69, 0.3);
+        }
+        
+        #next-btn {
+            background: linear-gradient(to right, #007bff, #6610f2);
+            color: white;
+            flex: 1;
+        }
+        
+        #next-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 14px rgba(0, 123, 255, 0.3);
+        }
+        
+        #next-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        #restart-btn {
+            background: linear-gradient(to right, #ff8a00, #da1b60);
+            color: white;
+            flex: 1;
+        }
+        
+        #restart-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 14px rgba(255, 138, 0, 0.3);
+        }
+        
+        .progress-container {
+            margin-top: 25px;
+        }
+        
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #495057;
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background-color: #e9ecef;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #4A00E0, #8E2DE2);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .sentences-list {
+            margin-top: 30px;
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .sentences-list h3 {
+            color: #4A00E0;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .sentence-item {
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+            border-left: 4px solid #4A00E0;
+        }
+        
+        .sentence-item.completed {
+            border-left-color: #28a745;
+            background-color: rgba(40, 167, 69, 0.05);
+        }
+        
+        .sentence-item.current {
+            border-left-color: #ffc107;
+            background-color: rgba(255, 193, 7, 0.1);
+        }
+        
+        .pinyin-text {
+            color: #6c757d;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+        
+        .chinese-text {
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+        
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            color: white;
+            opacity: 0.8;
+            font-size: 0.9rem;
+            padding: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 15px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .stats-bar {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .pinyin-display {
+                font-size: 1.4rem;
+            }
+            
+            #chinese-input {
+                font-size: 1.4rem;
+                padding: 15px;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1><i class="fas fa-keyboard"></i> Chinese Typing Practice</h1>
+        <p class="subtitle">Type Chinese characters based on Pinyin | 根据拼音输入汉字</p>
+    </header>
+    
+    <div class="container">
+        <div class="instructions">
+            <h2><i class="fas fa-info-circle"></i> Instructions | 打字指令</h2>
+            <div class="instructions-content">
+                <div class="instruction-item">
+                    <i class="fas fa-language"></i>
+                    <span>Type the Chinese sentence that matches the Pinyin above. Include punctuation. | 根据拼音输入中文句子，包括标点符号。</span>
+                </div>
+                <div class="instruction-item">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>If you make a mistake, you must correct it before continuing. | 如果打错了，必须纠正错误才能继续。</span>
+                </div>
+                <div class="instruction-item">
+                    <i class="fas fa-stopwatch"></i>
+                    <span>The timer tracks your total practice time. | 计时器会记录您的总练习时间。</span>
+                </div>
+                <div class="instruction-item">
+                    <i class="fas fa-list-ol"></i>
+                    <span>Complete all sentences to finish the exercise. | 完成所有句子以结束练习。</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="game-area">
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <span class="stat-value" id="timer">00:00</span>
+                    <span class="stat-label">Time | 时间</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="current">1</span>
+                    <span class="stat-label">Current | 当前</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="total">10</span>
+                    <span class="stat-label">Total | 总数</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="score">0%</span>
+                    <span class="stat-label">Accuracy | 准确率</span>
+                </div>
+            </div>
+            
+            <div class="pinyin-display">
+                <span id="pinyin-text">Wáng Xiǎo wén: Wèi! Nǐ hǎo!</span>
+            </div>
+            
+            <div class="typing-area">
+                <label for="chinese-input" class="input-label">Type the Chinese sentence here | 在此输入中文句子:</label>
+                <input type="text" id="chinese-input" placeholder="Start typing... | 开始输入..." autocomplete="off">
+            </div>
+            
+            <div class="feedback" id="feedback">
+                <div id="feedback-message"></div>
+                <div class="error-details" id="error-details"></div>
+            </div>
+            
+            <div class="controls">
+                <button id="check-btn">
+                    <i class="fas fa-check-circle"></i>
+                    Check Answer | 检查答案
+                </button>
+                <button id="next-btn" disabled>
+                    <i class="fas fa-arrow-right"></i>
+                    Next Sentence | 下一句
+                </button>
+                <button id="restart-btn">
+                    <i class="fas fa-redo"></i>
+                    Restart | 重新开始
+                </button>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-label">
+                    <span>Progress | 进度</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+            
+            <div class="sentences-list">
+                <h3><i class="fas fa-list"></i> Sentences | 句子列表</h3>
+                <div id="sentences-container">
+                    <!-- Sentences will be inserted here by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>Chinese Typing Practice Tool | 中文打字练习工具 &copy; 2023</p>
+        <p>Practice makes perfect! | 熟能生巧！</p>
+    </footer>
+
+    <script>
+        // 句子数据
+        const sentences = [
+            {
+                pinyin: "Wáng Xiǎo wén: Wèi! Nǐ hǎo!",
+                chinese: "王小文：喂！你好！"
+            },
+            {
+                pinyin: "Lǐ Dà zhōng mā ma: Nǐ hǎo! Qǐng wèn, nǐ zhǎo shuí?",
+                chinese: "李大中妈妈：你好！请问，你找谁？"
+            },
+            {
+                pinyin: "Wáng Xiǎo wén: Wǒ zhǎo Lǐ Dà zhōng. Qǐng wèn, tā zài ma?",
+                chinese: "王小文：我找李大中。请问，他在吗？"
+            },
+            {
+                pinyin: "Lǐ Dà zhōng mā ma: Zài, qǐng děng yī xià.",
+                chinese: "李大中妈妈：在，请等一下。"
+            },
+            {
+                pinyin: "Lǐ Dà zhōng: Wèi! Nǐ hǎo!",
+                chinese: "李大中：喂！你好！"
+            },
+            {
+                pinyin: "Wáng Xiǎo wén: Nǐ hǎo! Wǒ shì Wáng Xiǎo wén. Wǒ xiǎng qǐng nǐ míng tiān xià wǔ lái wǒ jiā wán, hǎo ma?",
+                chinese: "王小文：你好！我是王小文。我想请你明天下午来我家玩，好吗？"
+            },
+            {
+                pinyin: "Lǐ Dà zhōng: Duì bu qǐ, wǒ míng tiān méi kòng.",
+                chinese: "李大中：对不起，我明天没空。"
+            },
+            {
+                pinyin: "Wáng Xiǎo wén: Méi guān xi, xià xīng qī liù shàng wǔ kě yǐ ma?",
+                chinese: "王小文：没关系，下星期六上午可以吗？"
+            },
+            {
+                pinyin: "Lǐ Dà zhōng: Kě yǐ. Xiè xie nǐ dǎ diàn huà lái.",
+                chinese: "李大中：可以。谢谢你打电话来。"
+            },
+            {
+                pinyin: "Wáng Xiǎo wén: Bù kè qì. Zài jiàn!",
+                chinese: "王小文：不客气。再见！"
+            },
+            {
+                pinyin: "Lǐ Dà zhōng: Zài jiàn!",
+                chinese: "李大中：再见！"
+            }
+        ];
+
+        // 游戏状态
+        let currentSentenceIndex = 0;
+        let correctAnswers = 0;
+        let totalAttempts = 0;
+        let startTime = null;
+        let timerInterval = null;
+        let isCurrentCorrect = false;
+
+        // DOM 元素
+        const pinyinTextElement = document.getElementById('pinyin-text');
+        const chineseInputElement = document.getElementById('chinese-input');
+        const feedbackElement = document.getElementById('feedback');
+        const feedbackMessageElement = document.getElementById('feedback-message');
+        const errorDetailsElement = document.getElementById('error-details');
+        const checkButton = document.getElementById('check-btn');
+        const nextButton = document.getElementById('next-btn');
+        const restartButton = document.getElementById('restart-btn');
+        const timerElement = document.getElementById('timer');
+        const currentElement = document.getElementById('current');
+        const totalElement = document.getElementById('total');
+        const scoreElement = document.getElementById('score');
+        const progressFillElement = document.getElementById('progress-fill');
+        const progressPercentElement = document.getElementById('progress-percent');
+        const sentencesContainer = document.getElementById('sentences-container');
+
+        // 初始化
+        function init() {
+            // 设置总句子数
+            totalElement.textContent = sentences.length;
+            
+            // 初始化句子列表
+            renderSentencesList();
+            
+            // 加载第一个句子
+            loadSentence(currentSentenceIndex);
+            
+            // 开始计时器
+            startTimer();
+            
+            // 设置事件监听器
+            checkButton.addEventListener('click', checkAnswer);
+            nextButton.addEventListener('click', nextSentence);
+            restartButton.addEventListener('click', restartGame);
+            chineseInputElement.addEventListener('keypress', function(event) {
+                if (event.key === 'Enter') {
+                    checkAnswer();
+                }
+            });
+            
+            // 更新准确率
+            updateScore();
+        }
+
+        // 渲染句子列表
+        function renderSentencesList() {
+            sentencesContainer.innerHTML = '';
+            sentences.forEach((sentence, index) => {
+                const sentenceElement = document.createElement('div');
+                sentenceElement.className = 'sentence-item';
+                if (index < currentSentenceIndex) {
+                    sentenceElement.classList.add('completed');
+                } else if (index === currentSentenceIndex) {
+                    sentenceElement.classList.add('current');
+                }
+                
+                sentenceElement.innerHTML = `
+                    <div class="pinyin-text">${sentence.pinyin}</div>
+                    <div class="chinese-text">${sentence.chinese}</div>
+                `;
+                
+                sentencesContainer.appendChild(sentenceElement);
+            });
+        }
+
+        // 加载句子
+        function loadSentence(index) {
+            const sentence = sentences[index];
+            pinyinTextElement.textContent = sentence.pinyin;
+            chineseInputElement.value = '';
+            chineseInputElement.className = '';
+            chineseInputElement.focus();
+            
+            // 更新当前句子指示器
+            currentElement.textContent = index + 1;
+            
+            // 重置反馈
+            feedbackElement.className = 'feedback';
+            feedbackElement.style.display = 'none';
+            
+            // 禁用下一步按钮
+            nextButton.disabled = true;
+            isCurrentCorrect = false;
+            
+            // 更新句子列表
+            renderSentencesList();
+            
+            // 更新进度条
+            updateProgress();
+        }
+
+        // 检查答案
+        function checkAnswer() {
+            const userInput = chineseInputElement.value.trim();
+            const correctAnswer = sentences[currentSentenceIndex].chinese;
+            
+            totalAttempts++;
+            
+            if (userInput === correctAnswer) {
+                // 答案正确
+                chineseInputElement.className = 'correct';
+                feedbackElement.className = 'feedback correct';
+                feedbackMessageElement.innerHTML = '<i class="fas fa-check"></i> Correct! Well done! | 正确！做得好！';
+                feedbackElement.style.display = 'block';
+                
+                // 启用下一步按钮
+                nextButton.disabled = false;
+                isCurrentCorrect = true;
+                
+                // 如果是第一次答对这一题，增加正确计数
+                if (!sentences[currentSentenceIndex].completed) {
+                    correctAnswers++;
+                    sentences[currentSentenceIndex].completed = true;
+                }
+                
+                // 更新准确率
+                updateScore();
+            } else {
+                // 答案错误
+                chineseInputElement.className = 'incorrect';
+                feedbackElement.className = 'feedback incorrect';
+                feedbackMessageElement.innerHTML = '<i class="fas fa-times"></i> Incorrect. Please try again. | 不正确，请重试。';
+                
+                // 显示错误详情
+                let errorDetails = 'Errors | 错误: <br>';
+                
+                // 逐个字符比较
+                for (let i = 0; i < Math.max(userInput.length, correctAnswer.length); i++) {
+                    const userChar = userInput[i] || '';
+                    const correctChar = correctAnswer[i] || '';
+                    
+                    if (userChar !== correctChar) {
+                        errorDetails += `Position ${i+1}: You typed "${userChar || '(nothing)'}", correct is "${correctChar}"<br>`;
+                    }
+                }
+                
+                errorDetails += `<br><span class="correct-answer">Correct answer | 正确答案: ${correctAnswer}</span>`;
+                errorDetailsElement.innerHTML = errorDetails;
+                
+                feedbackElement.style.display = 'block';
+                
+                // 禁用下一步按钮
+                nextButton.disabled = true;
+                isCurrentCorrect = false;
+                
+                // 更新准确率
+                updateScore();
+            }
+        }
+
+        // 下一句
+        function nextSentence() {
+            if (currentSentenceIndex < sentences.length - 1) {
+                currentSentenceIndex++;
+                loadSentence(currentSentenceIndex);
+            } else {
+                // 游戏完成
+                feedbackElement.className = 'feedback correct';
+                feedbackMessageElement.innerHTML = '<i class="fas fa-trophy"></i> Congratulations! You completed all sentences! | 恭喜！您已完成所有句子！';
+                errorDetailsElement.innerHTML = `Your accuracy: ${Math.round((correctAnswers / sentences.length) * 100)}% | 您的准确率: ${Math.round((correctAnswers / sentences.length) * 100)}%`;
+                feedbackElement.style.display = 'block';
+                
+                // 禁用下一步按钮
+                nextButton.disabled = true;
+            }
+        }
+
+        // 重新开始游戏
+        function restartGame() {
+            if (confirm("Are you sure you want to restart? All progress will be lost. | 确定要重新开始吗？所有进度都将丢失。")) {
+                currentSentenceIndex = 0;
+                correctAnswers = 0;
+                totalAttempts = 0;
+                isCurrentCorrect = false;
+                
+                // 重置句子完成状态
+                sentences.forEach(sentence => {
+                    sentence.completed = false;
+                });
+                
+                // 重置计时器
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                }
+                startTimer();
+                
+                // 加载第一个句子
+                loadSentence(currentSentenceIndex);
+                
+                // 更新准确率
+                updateScore();
+            }
+        }
+
+        // 开始计时器
+        function startTimer() {
+            startTime = new Date();
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        // 更新计时器
+        function updateTimer() {
+            const now = new Date();
+            const elapsed = Math.floor((now - startTime) / 1000);
+            const minutes = Math.floor(elapsed / 60).toString().padStart(2, '0');
+            const seconds = (elapsed % 60).toString().padStart(2, '0');
+            timerElement.textContent = `${minutes}:${seconds}`;
+        }
+
+        // 更新准确率
+        function updateScore() {
+            const accuracy = totalAttempts > 0 ? Math.round((correctAnswers / totalAttempts) * 100) : 0;
+            scoreElement.textContent = `${accuracy}%`;
+        }
+
+        // 更新进度条
+        function updateProgress() {
+            const progress = ((currentSentenceIndex + 1) / sentences.length) * 100;
+            progressFillElement.style.width = `${progress}%`;
+            progressPercentElement.textContent = `${Math.round(progress)}%`;
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
